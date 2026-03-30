@@ -1,0 +1,22 @@
+.Text{
+    font-family: 'Inter';
+    font-size: 16px;
+    font-weight: 400;
+    color: #000;
+    &_fs{
+        &_36{
+            font-size: 36px;
+        }
+    }
+    &_fw{
+        &_800{
+            font-weight: 800;
+        }
+        &_700{
+            font-weight: 700;
+        }
+        &_600{
+            font-weight: 600;
+        }
+    }
+}

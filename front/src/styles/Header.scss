@@ -1,0 +1,17 @@
+.Header{
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: transparent;
+    position: absolute;
+    top: 0;
+    left: 0;
+    &_money{
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 8px;
+    }
+}
