@@ -1,4 +1,4 @@
-.Game {
+.game {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -6,82 +6,96 @@
   width: 100vw;
   height: 100vh;
   gap: 0;
-}
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  &__hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ffffff;
+    font-size: 14px;
 
-.gameHud {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #ffffff;
-  font-size: 14px;
-
-  button {
-    border: none;
-    border-radius: 8px;
-    background: #4f46e5;
-    color: #fff;
-    padding: 6px 10px;
-    cursor: pointer;
+    button {
+      border: none;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
   }
-}
 
-.skinUpload {
-  position: absolute;
-  top: 54px;
-  left: 12px;
-  right: 12px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #d1d5db;
-  font-size: 13px;
+  &__skin-upload {
+    position: absolute;
+    top: 54px;
+    left: 12px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #d1d5db;
+    font-size: 13px;
 
-  input {
-    max-width: 220px;
-    color: #fff;
+    input {
+      max-width: 220px;
+      color: #fff;
+    }
   }
-}
 
-.gameWorld {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 2px solid #374151;
-  border-radius: 0;
-  background: linear-gradient(180deg, #111827 0%, #1f2937 55%, #0f172a 100%);
-}
+  &__world {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0;
+    touch-action: none;
+  }
 
-.platform {
-  position: absolute;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-}
+  &__platform {
+    position: absolute;
+    border-radius: 4px;
+    background-image: url('../norm.png');
+    background-position: center center;
+    background-size: cover;
+    border: 1px solid rgba(0, 0, 0, 0.15);
 
-.platform.moving {
-  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
-}
+    &--moving {
+      background-image: url('../vx.png');
+      background-position: center center;
+      background-size: cover;
+    }
 
-.platform.breakable {
-  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%);
-}
+    &--breakable {
+      background-image: url('../broke.png');
+    }
 
-.platform.custom {
-  border: none;
-}
+    &--custom {
+      border: none;
+    }
+  }
 
-.player {
-  position: absolute;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 35% 35%, #fde68a 0%, #f59e0b 70%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  &__player {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    background-image: url('../doddle.png');
+    background-position-y: 5px;
+    background-size: cover;
+    transform-origin: center;
+
+    &--facing-left {
+      transform: scaleX(-1);
+    }
+
+    &--facing-right {
+      transform: scaleX(1);
+    }
+  }
 }

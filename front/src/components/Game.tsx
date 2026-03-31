@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/Game.scss';
+import gameStore from '../stores/gameStore';
 
 type Platform = {
   id: number;
@@ -14,13 +15,13 @@ type Platform = {
 
 const DEFAULT_GAME_WIDTH = 360;
 const DEFAULT_GAME_HEIGHT = 560;
-const PLAYER_WIDTH = 32;
-const PLAYER_HEIGHT = 32;
+const PLAYER_WIDTH = 72;
+const PLAYER_HEIGHT = 72;
 const PLATFORM_WIDTH = 72;
 const PLATFORM_HEIGHT = 16;
 const INITIAL_PLATFORM_COUNT = 8;
-const MIN_PLATFORM_COUNT = 3;
-const BASE_GRAVITY = 0.24;
+const MIN_PLATFORM_COUNT = 5;
+const BASE_GRAVITY = 0.20;
 const BASE_JUMP_FORCE = -7.2;
 const BASE_HORIZONTAL_SPEED = 3.2;
 const MIN_VERTICAL_GAP = 52;
@@ -49,6 +50,7 @@ const Game: React.FC = () => {
     const [playerX, setPlayerX] = useState(worldSize.width / 2 - PLAYER_WIDTH / 2);
     const [playerY, setPlayerY] = useState(worldSize.height - 120);
     const [platformSkin, setPlatformSkin] = useState<string | null>(null);
+    const [playerFacing, setPlayerFacing] = useState<'left' | 'right'>('right');
 
     const velocityYRef = useRef(0);
     const moveLeftRef = useRef(false);
@@ -71,6 +73,7 @@ const Game: React.FC = () => {
       const middleX = worldWidthRef.current / 2;
       moveLeftRef.current = clientX < middleX;
       moveRightRef.current = clientX >= middleX;
+      setPlayerFacing(clientX < middleX ? 'left' : 'right');
     };
 
     const createPlatform = (
@@ -145,7 +148,6 @@ const Game: React.FC = () => {
         }
       }
 
-      // Fallback for crowded scenes: any non-overlapping lane on same Y.
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const candidateX = getRandomX();
         if (!doesOverlapNearby(candidateX, targetY, existing)) {
@@ -205,7 +207,6 @@ const Game: React.FC = () => {
         spawnAnchor = sortedByHeight[Math.floor(Math.random() * Math.min(sortedByHeight.length, 4))];
       }
 
-      // Keep a guaranteed chain near/above the top edge so platforms visibly "enter" from above.
       let topMost = respawnedPlatforms.reduce((top, current) => (current.y < top.y ? current : top));
       let guard = 0;
       while (topMost.y > TOP_COVERAGE_TARGET_Y && guard < 6) {
@@ -232,8 +233,8 @@ const Game: React.FC = () => {
       const gameWidth = worldWidthRef.current;
       const gameHeight = worldHeightRef.current;
       const startX = gameWidth / 2 - PLAYER_WIDTH / 2;
-      const startY = gameHeight - 120;
-      const firstPlatformY = startY + PLAYER_HEIGHT + 8;
+      const firstPlatformY = gameHeight - 40;
+      const startY = firstPlatformY - PLAYER_HEIGHT;
 
       const firstPlatform = createPlatform(
         Math.max(
@@ -269,8 +270,10 @@ const Game: React.FC = () => {
       lastActiveYRef.current = startY;
       lastScoreUpdateAtRef.current = Date.now();
       lastScoreValueRef.current = 0;
+      setPlayerFacing('right');
 
-      setScore(0);
+      // setScore(0);
+      gameStore.setScore(0);
       setPlayerX(startX);
       setPlayerY(startY);
       setPlatforms(initialPlatforms);
@@ -305,9 +308,11 @@ const Game: React.FC = () => {
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
           moveLeftRef.current = true;
+          setPlayerFacing('left');
         }
         if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
           moveRightRef.current = true;
+          setPlayerFacing('right');
         }
         if (event.key === 'r') {
           resetGame();
@@ -352,6 +357,11 @@ const Game: React.FC = () => {
         }
         if (moveRightRef.current) {
           nextX += horizontalSpeed;
+        }
+        if (moveLeftRef.current && !moveRightRef.current && playerFacing !== 'left') {
+          setPlayerFacing('left');
+        } else if (moveRightRef.current && !moveLeftRef.current && playerFacing !== 'right') {
+          setPlayerFacing('right');
         }
 
         const gameWidth = worldWidthRef.current;
@@ -433,7 +443,7 @@ const Game: React.FC = () => {
           setPlatforms(respawnedPlatforms);
 
           scoreRef.current += Math.floor(shift);
-          setScore(scoreRef.current);
+          gameStore.setScore(scoreRef.current);
         } else {
           const respawnedPlatforms = rebuildPlatformPool(
             platformsRef.current,
@@ -498,22 +508,6 @@ const Game: React.FC = () => {
       };
     }, [platformSkin]);
 
-    const onSkinUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (!file) {
-        return;
-      }
-
-      const imageUrl = URL.createObjectURL(file);
-      setPlatformSkin((previous) => {
-        if (previous) {
-          URL.revokeObjectURL(previous);
-        }
-        return imageUrl;
-      });
-      event.target.value = '';
-    };
-
     useEffect(() => {
       return () => {
         if (platformSkin) {
@@ -544,20 +538,9 @@ const Game: React.FC = () => {
     };
 
     return (
-        <div className='Game page'>
-            <div className='gameHud'>
-              <span>Score: {score}</span>
-              {!isRunning && <span>Game Over</span>}
-              <button type='button' onClick={resetGame}>Restart (R)</button>
-            </div>
-
-            <label className='skinUpload'>
-              Скин блоков
-              <input type='file' accept='image/*' onChange={onSkinUpload} />
-            </label>
-
+        <div className='game page'>
             <div
-              className='gameWorld'
+              className='game__world'
               style={{ width: worldSize.width, height: worldSize.height }}
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
@@ -567,7 +550,7 @@ const Game: React.FC = () => {
               {platforms.map((platform) => (
                 <div
                   key={platform.id}
-                  className={`platform ${platform.kind} ${platformSkin ? 'custom' : ''}`}
+                  className={`game__platform game__platform--${platform.kind} ${platformSkin ? 'game__platform--custom' : ''}`}
                   style={{
                     ...platformStyle,
                     left: platform.x,
@@ -579,7 +562,9 @@ const Game: React.FC = () => {
               ))}
 
               <div
-                className='player'
+                className={`game__player ${
+                  playerFacing === 'left' ? 'game__player--facing-left' : 'game__player--facing-right'
+                }`}
                 style={{
                   left: playerX,
                   top: playerY
