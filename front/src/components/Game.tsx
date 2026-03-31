@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../styles/Game.scss';
 import gameStore from '../stores/gameStore';
 
@@ -46,10 +46,9 @@ const Game: React.FC = () => {
     const worldWidthRef = useRef(worldSize.width);
     const worldHeightRef = useRef(worldSize.height);
     const [isRunning, setIsRunning] = useState(false);
-    const [score, setScore] = useState(0);
     const [playerX, setPlayerX] = useState(worldSize.width / 2 - PLAYER_WIDTH / 2);
     const [playerY, setPlayerY] = useState(worldSize.height - 120);
-    const [platformSkin, setPlatformSkin] = useState<string | null>(null);
+    // const [platformSkin, setPlatformSkin] = useState<string | null>(null);
     const [playerFacing, setPlayerFacing] = useState<'left' | 'right'>('right');
 
     const velocityYRef = useRef(0);
@@ -495,26 +494,26 @@ const Game: React.FC = () => {
       };
     }, [isRunning]);
 
-    const platformStyle = useMemo<React.CSSProperties>(() => {
-      if (!platformSkin) {
-        return {};
-      }
+    // const platformStyle = useMemo<React.CSSProperties>(() => {
+    //   if (!platformSkin) {
+    //     return {};
+    //   }
 
-      return {
-        backgroundImage: `url(${platformSkin})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
-      };
-    }, [platformSkin]);
+    //   return {
+    //     backgroundImage: `url(${platformSkin})`,
+    //     backgroundSize: 'cover',
+    //     backgroundPosition: 'center',
+    //     backgroundRepeat: 'no-repeat'
+    //   };
+    // }, [platformSkin]);
 
-    useEffect(() => {
-      return () => {
-        if (platformSkin) {
-          URL.revokeObjectURL(platformSkin);
-        }
-      };
-    }, [platformSkin]);
+    // useEffect(() => {
+    //   return () => {
+    //     if (platformSkin) {
+    //       URL.revokeObjectURL(platformSkin);
+    //     }
+    //   };
+    // }, [platformSkin]);
 
     const onTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
       const touch = event.touches[0];
@@ -550,9 +549,8 @@ const Game: React.FC = () => {
               {platforms.map((platform) => (
                 <div
                   key={platform.id}
-                  className={`game__platform game__platform--${platform.kind} ${platformSkin ? 'game__platform--custom' : ''}`}
+                  className={`game__platform game__platform--${platform.kind}`}
                   style={{
-                    ...platformStyle,
                     left: platform.x,
                     top: platform.y,
                     width: platform.width,
