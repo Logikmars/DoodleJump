@@ -22,11 +22,14 @@ class TgUserStore {
   constructor() {
     makeAutoObservable(this);
     this.loadFromTelegram();
+    if (typeof window !== "undefined") {
+      window.addEventListener("load", this.loadFromTelegram);
+    }
   }
 
-  loadFromTelegram() {
+  loadFromTelegram = () => {
     this.user = (window as TelegramWebAppWindow).Telegram?.WebApp?.initDataUnsafe?.user ?? null;
-  }
+  };
 
   get displayName() {
     if (this.user?.username) return `@${this.user.username}`;
