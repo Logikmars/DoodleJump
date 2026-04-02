@@ -52,12 +52,15 @@ class gameStore {
       });
 
       if (!response.ok) {
+        console.error("Game start request failed", response.status, response.statusText);
+        this.sessionId = null;
         return;
       }
 
       const data = (await response.json()) as { sessionId?: string };
       this.sessionId = data.sessionId ?? null;
     } catch {
+      console.error("Game start request failed: network/cors error");
       this.sessionId = null;
     }
   }
@@ -70,7 +73,7 @@ class gameStore {
     this.isSendingResult = true;
 
     try {
-      await fetch(`${this.apiBaseUrl}/game/finish`, {
+      const response = await fetch(`${this.apiBaseUrl}/game/finish`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -86,8 +89,12 @@ class gameStore {
           },
         }),
       });
+
+      if (!response.ok) {
+        console.error("Game finish request failed", response.status, response.statusText);
+      }
     } catch {
-      // Ignore network errors on finish submit.
+      console.error("Game finish request failed: network/cors error");
     } finally {
       this.isSendingResult = false;
       this.sessionId = null;
