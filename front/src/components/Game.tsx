@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../styles/Game.scss';
 import gameStore from '../stores/gameStore';
+import tgUserStore from '../stores/tgUserStore';
 
 type Platform = {
   id: number;
@@ -65,6 +66,10 @@ const Game: React.FC = () => {
     const lastActiveYRef = useRef(playerY);
     const lastScoreUpdateAtRef = useRef<number>(Date.now());
     const lastScoreValueRef = useRef(0);
+    const gameStartedAtRef = useRef<number>(Date.now());
+    const staleScoreDetectedRef = useRef(false);
+    const sessionFinishSentRef = useRef(false);
+    const wasRunningRef = useRef(false);
 
     const [platforms, setPlatforms] = useState<Platform[]>([]);
 
@@ -269,14 +274,21 @@ const Game: React.FC = () => {
       lastActiveYRef.current = startY;
       lastScoreUpdateAtRef.current = Date.now();
       lastScoreValueRef.current = 0;
+      gameStartedAtRef.current = Date.now();
+      staleScoreDetectedRef.current = false;
+      sessionFinishSentRef.current = false;
       setPlayerFacing('right');
-
-      // setScore(0);
+      
       gameStore.setScore(0);
       setPlayerX(startX);
       setPlayerY(startY);
       setPlatforms(initialPlatforms);
       setIsRunning(true);
+      void gameStore.startGameSession({
+        telegramId: tgUserStore.user?.id,
+        username: tgUserStore.user?.username,
+        firstName: tgUserStore.user?.first_name
+      });
     };
 
     useEffect(() => {
@@ -473,6 +485,7 @@ const Game: React.FC = () => {
           lastScoreValueRef.current = scoreRef.current;
           lastScoreUpdateAtRef.current = Date.now();
         } else if (Date.now() - lastScoreUpdateAtRef.current > SCORE_STALE_TIMEOUT_MS) {
+          staleScoreDetectedRef.current = true;
           setIsRunning(false);
         }
 
@@ -492,6 +505,27 @@ const Game: React.FC = () => {
           cancelAnimationFrame(animationRef.current);
         }
       };
+    }, [isRunning]);
+
+    useEffect(() => {
+      if (isRunning) {
+        wasRunningRef.current = true;
+        return;
+      }
+
+      if (!wasRunningRef.current || sessionFinishSentRef.current) {
+        return;
+      }
+
+      const durationMs = Math.max(0, Date.now() - gameStartedAtRef.current);
+      sessionFinishSentRef.current = true;
+
+      void gameStore.finishGameSession({
+        score: scoreRef.current,
+        durationMs,
+        maxHeight: scoreRef.current,
+        staleScoreDetected: staleScoreDetectedRef.current
+      });
     }, [isRunning]);
 
     // const platformStyle = useMemo<React.CSSProperties>(() => {
